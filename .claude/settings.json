@@ -8,6 +8,7 @@
     "clean-code@apaleo": true,
     "api-standards@apaleo": true,
     "casebook@apaleo": true,
+    "sdd@apaleo": true,
     "e2e-test-engineering@apaleo": true
   }
 }
