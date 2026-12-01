@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Make this folder an Apaleo SDD workspace: link (or clone) apaleo and development next to it.
-# Usage: ./setup.sh [path-to-apaleo-clone] [path-to-development-clone]   — safe to re-run.
+# Make this folder an Apaleo SDD workspace: link (or clone) the repos it works on, kept on master.
+# Usage: ./setup.sh [apaleo-path] [development-path] [repo[=path] ...]      — safe to re-run.
+#   ./setup.sh ~/code/apaleo ~/code/development     link your existing clones
+#   ./setup.sh webhook=~/code/webhook docs           add more apaleo repos (link, or clone when no path)
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 
@@ -9,12 +11,16 @@ attach() {
   if [[ -e "$dest" ]]; then
     echo "ok     $name"
   elif [[ -n "$src" ]]; then
-    src="$(cd "$src" && pwd -P)"
-    git -C "$src" rev-parse --git-dir >/dev/null
+    src="$(cd "${src/#\~/$HOME}" && pwd -P)"
+    if [[ "$(git -C "$src" rev-parse --show-toplevel 2>/dev/null)" != "$src" ]]; then
+      echo "error  $src is not the top of a git clone" >&2; exit 2
+    fi
+    git -C "$src" remote get-url origin | grep -qiE "apaleo/$name(\.git)?$" \
+      || echo "warn   $src origin is not apaleo/$name"
     ln -s "$src" "$dest"
     echo "linked $name -> $src"
   else
-    git clone "git@github.com:apaleo/$name.git" "$dest"
+    git clone "https://github.com/apaleo/$name.git" "$dest"
     echo "cloned $name"
   fi
   local branch
@@ -22,7 +28,15 @@ attach() {
   [[ "$branch" == "master" ]] || echo "warn   $name is on '$branch'; parked checkouts should stay on master"
 }
 
-attach apaleo "${1:-}"
-attach development "${2:-}"
+paths=()
+for arg in "$@"; do
+  case "$arg" in
+    *=*) attach "${arg%%=*}" "${arg#*=}" ;;
+    */*|.|~*) paths+=("$arg") ;;
+    *) attach "$arg" ;;
+  esac
+done
+attach apaleo "${paths[0]:-}"
+attach development "${paths[1]:-}"
 mkdir -p "$ROOT/worktrees"
 echo "Ready. Run: cd \"$ROOT\" && claude   then   /specify SL-123"

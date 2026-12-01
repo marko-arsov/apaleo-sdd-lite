@@ -43,7 +43,9 @@ to `$PLAN` are always in scope.
 - Commit subject: `SL-123 <imperative summary>`; schema-only `[DB-MIGRATION] SL-123 …`. No AI attribution.
 - New worktree: `git -C $ROOT/apaleo worktree add -b <branch> $ROOT/worktrees/<branch>/apaleo origin/master`,
   with `$ROOT` written out as an absolute path (`git -C` resolves a relative path inside the repo).
-  Add `development` only for payment E2E; other repos (identity, …) only when the plan names them.
+  Add `development` only for payment E2E; other repos (webhook, docs, identity, …) only when the plan
+  names them. A repo missing from `$ROOT` → run `$ROOT/setup.sh <repo>` (clones it) or
+  `$ROOT/setup.sh <repo>=<path to your clone>` (links it).
 
 ## Commands (run inside the repo's worktree)
 

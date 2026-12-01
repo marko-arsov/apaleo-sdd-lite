@@ -16,6 +16,7 @@ file, no scripts or runtime.** Each skill is a short Markdown file you can read 
 git clone git@github.com:marko-arsov/apaleo-sdd-lite.git ~/Developer/apaleo-sdd-lite
 cd ~/Developer/apaleo-sdd-lite
 ./setup.sh ~/path/to/apaleo ~/path/to/development   # links your clones; no paths = fresh clones
+./setup.sh webhook=~/path/to/webhook docs            # optional: more apaleo repos (link, or clone)
 claude
 ```
 
