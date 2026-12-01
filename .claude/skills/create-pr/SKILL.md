@@ -39,8 +39,9 @@ stop. Otherwise write the body and run
 `gh pr create --draft --base master --head <branch> --title "<plan title>" --body-file <tmp>`.
 
 **Body = the repo's own template.** Read `.github/pull_request_template.md` from the worktree.
-Keep its headings, their order, and the `Linear:` line exactly; replace each `<!-- … -->` guidance
-comment with the content it asks for; add no other sections, file lists, or diff recap. A repo
+Keep its headings, their order, and the `Linear:` line exactly. Write the content each `<!-- … -->`
+guidance comment asks for, then delete every comment: the final body contains no `<!--`. Add no
+other sections, file lists, or diff recap. A repo
 without a template (development) gets the same three sections as apaleo:
 
 ```markdown

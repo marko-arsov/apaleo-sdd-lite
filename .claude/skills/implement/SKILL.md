@@ -40,11 +40,15 @@ Execute `$PLAN/plan.md` with minimal drift. Edit only under
 
 Write the tests in **Tests** using the rules in `implement-tests/SKILL.md` ("Write tests that catch
 wrong implementations"). Run them: each must fail at an assertion because the behaviour is missing.
-If they can't compile yet, add the skeleton (signatures, no logic) first. A bugfix goes reproduce →
+If they can't compile yet, add a skeleton first: signatures that return a default (`false`, `null`,
+`0`, empty), never `throw`, so the red is a failing assertion. A bugfix goes reproduce →
 regression test → red → fix → green. Note red and green in `progress.md`.
 
 ## 2. Build
 
+- When `$PLAN/red-proof.md` says `Failure level: none`, start with a skeleton (signatures returning a default, never `throw`),
+  run the tests, and record the failing assertion in `progress.md` as **Red after skeleton** before
+  writing any logic. Red is proven only by a failing assertion, never by a compile error.
 - Follow the steps, copying the cited neighbour. Only in-scope work; no refactors.
 - Reuse before create: search first. A new type needs one line on why the existing one doesn't fit.
 - New API action → a matching OPA `endpoint_permissions` entry like its siblings. Property-association
@@ -62,8 +66,9 @@ Never weaken, skip, delete, or loosen a test to get green; the pipeline restores
 ## 4. Self-review
 
 Nobody else will review this, so review your own diff as a sceptic using `review/SKILL.md`: the
-Tier 1 lenses, the test-strength check (a surviving mutant gets a hardening test), and Tier 2 polish
-on changed lines only. Re-run the commands and add `## Self-review` to `progress.md`. For auth,
+Tier 1 lenses, the test-strength check, and Tier 2 polish on changed lines only. Actually apply
+each mutant and run the test; a mutant you only reasoned about is not checked. A surviving mutant
+gets a hardening test. Re-run the commands and add `## Self-review` to `progress.md`. For auth,
 money, tenancy, schema, or public-contract changes, recommend `/review <branch>` in a new chat.
 
 ## Output
