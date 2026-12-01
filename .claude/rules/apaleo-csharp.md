@@ -1,6 +1,9 @@
 ---
 paths:
   - "worktrees/**/apaleo/**/*.cs"
+# Cursor reads the two keys below from .cursor/rules/<name>.mdc (a link to this file)
+globs: worktrees/**/apaleo/**/*.cs
+alwaysApply: false
 ---
 
 # Apaleo C# paths

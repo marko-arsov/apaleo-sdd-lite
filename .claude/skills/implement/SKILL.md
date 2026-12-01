@@ -9,7 +9,7 @@ effort: medium
 
 # Implement — the builder
 
-Execute `$ROOT/ai-plans/<branch>/plan.md` with minimal drift. Edit only under
+Execute `$PLAN/plan.md` with minimal drift. Edit only under
 `$ROOT/worktrees/<branch>/`. Never commit, push, or edit the plan.
 
 | Phase | Runs when |
@@ -51,7 +51,7 @@ regression test → red → fix → green. Note red and green in `progress.md`.
   writes authorize old ∪ new property ids via `[ResourceMetadata]` + `IPropertyLevelRequestModel`.
   PUT is a full replacement.
 - Regenerate Swagger and `e2e/proxy` clients; never hand-edit them. Migrations follow `AGENTS.md`.
-- After each step append to `$ROOT/ai-plans/<branch>/progress.md`: step, files, check, result, any plan mistake.
+- After each step append to `$PLAN/progress.md`: step, files, check, result, any plan mistake.
 
 ## 3. Verify
 

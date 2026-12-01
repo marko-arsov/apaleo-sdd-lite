@@ -8,20 +8,27 @@ same name as one here, follow this workspace's file.
 
 ```text
 $ROOT/
-├── apaleo/  development/        # parked master checkouts — never switch branches here
-├── worktrees/<branch>/<repo>/   # all feature code
-└── ai-plans/<branch>/           # plan.md (approved), progress.md, red-proof.md, review-<n>.md, state.md
+├── apaleo/  development/                    # parked master checkouts — never switch branches here
+└── worktrees/<branch>/<repo>/               # all feature code
+    └── ai-plans/<ISSUE-ID>/                 # $PLAN, committed with the code (in the main repo only)
+        plan.md · progress.md · red-proof.md · review-<n>.md · state.md
 ```
 
 `$ROOT` is the folder holding this file plus `apaleo/` and `development/`. Inside a worktree it is
 the part of the path before `/worktrees/`.
+
+`$PLAN` is `$ROOT/worktrees/<branch>/<repo>/ai-plans/<ISSUE-ID>/`, where `<repo>` is the branch's main
+repo (usually apaleo). Find it with `ls $ROOT/worktrees/<branch>/*/ai-plans/*/plan.md`. The plan is part
+of the feature: it is committed on the branch, reviewed in the PR, and merged with the code. Changes
+to `$PLAN` are always in scope.
 
 ## Git
 
 - Base `master`, remote `github.com/apaleo/<repo>`. Never push to master. Never force-push.
 - Branch = the Linear issue's `gitBranchName` (`<github-login>/sl-<id>-<slug>`), same name in every repo.
 - Commit subject: `SL-123 <imperative summary>`; schema-only `[DB-MIGRATION] SL-123 …`. No AI attribution.
-- New worktree: `git -C $ROOT/apaleo worktree add -b <branch> $ROOT/worktrees/<branch>/apaleo origin/master`.
+- New worktree: `git -C $ROOT/apaleo worktree add -b <branch> $ROOT/worktrees/<branch>/apaleo origin/master`,
+  with `$ROOT` written out as an absolute path (`git -C` resolves a relative path inside the repo).
   Add `development` only for payment E2E; other repos (identity, …) only when the plan names them.
 
 ## Commands (run inside the repo's worktree)

@@ -4,6 +4,7 @@ Spec-driven development for Apaleo, kept small on purpose: **6 core skills, 8 ut
 file, no scripts or runtime.** Each skill is a short Markdown file you can read in two minutes.
 
 - **Minimal.** Plan → build → check → PR. Nothing else to learn.
+- **Spec ships with the code.** `ai-plans/<ISSUE-ID>/plan.md` is committed on the branch and reviewed in the PR.
 - **Token-conscious.** One `plan.md` is the only handoff between stages. Skills load only when you call
   them. C#, auth, and E2E rules load only when a file on those paths is touched.
 - **Apaleo-specific.** OPA and tenancy, stable v1 contracts, migrations, E2E layout, and Linear branch
@@ -45,7 +46,7 @@ Then `/specify SL-123`.
 | `/implement` | **Builder.** Follows the plan step by step, copying existing patterns, until the tests pass. Can't change committed tests. Manual lane: writes the tests first and reviews its own diff. | sonnet |
 | `/implement-tests` | **Test writer.** All tests before product code, exact values from the plan, data a wrong implementation fails on, proven red. Test files only. | opus |
 | `/review` | **Independent checker.** Fresh context, never sees the author's notes. Proven bugs, leaks, slow code; breaks the code on purpose to check the tests; polishes changed lines; catches weakened tests. | opus |
-| `/create-pr` | Commits, pushes, opens a draft PR described from the plan. | sonnet |
+| `/create-pr` | Commits code and plan, pushes, opens a draft PR filled from the repo's own PR template. | sonnet |
 | `/implement-pipeline` | **Orchestrator.** Runs the approved stages, each in a fresh subagent on its own model, handing off only through files. Retries on its own and restores weakened tests. | — |
 
 ## Utilities
@@ -59,11 +60,14 @@ Then `/specify SL-123`.
 apaleo-sdd-lite/                 # this repo is also your workspace folder
 ├── AGENTS.md                    # always loaded: layout, git, commands, the Apaleo rules that matter most
 ├── .claude/skills/<name>/       # the 14 skills
-├── .claude/rules/               # path-scoped: C#, authorization, E2E
+├── .claude/rules/               # path-scoped: C#, authorization, E2E (linked into .cursor/rules)
 ├── apaleo/  development/        # your clones (linked by setup.sh, untracked)
-├── worktrees/<branch>/<repo>/   # feature code (untracked)
-└── ai-plans/<branch>/           # plan.md, progress.md, red-proof.md, review-<n>.md, state.md (untracked)
+└── worktrees/<branch>/apaleo/   # feature code (untracked here)
+    └── ai-plans/<ISSUE-ID>/     # plan.md + progress, red-proof, review reports — committed with the code
 ```
+
+The plan is part of the change: `/specify` commits it as the branch's first commit, every stage
+commits its report next to it, and reviewers see spec and code together in the PR.
 
 ## Make it yours
 

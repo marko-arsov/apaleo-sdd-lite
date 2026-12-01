@@ -26,31 +26,32 @@ included; order is fixed.
 1. **Preflight.** `plan.md` exists. Each Boundaries repo has a clean worktree on `<branch>` (or only
    leftovers that `state.md` says belong to an interrupted stage). If the plan has E2E, Docker is
    running (`open -a Docker`, wait up to two minutes).
-2. **State.** Read or create `$ROOT/ai-plans/<branch>/state.md`, one line per stage:
+2. **State.** Read or create `$PLAN/state.md`, one line per stage:
    `stage | pending/done/blocked | commit sha | note`. Skip stages already `done`; that is resume.
 3. **Each stage** runs in a fresh subagent (Claude Code: Agent tool, `general-purpose`, the model
-   above) with exactly this prompt:
+   above; Cursor: its subagent tool, with the closest model it offers) with exactly this prompt:
 
    ```text
    You are the <stage> stage of the Apaleo SDD pipeline, in pipeline mode.
    Workspace: <$ROOT> · Branch: <branch> · Worktree: <$ROOT>/worktrees/<branch>/
    Stages in this run: <list>
    Read <$ROOT>/AGENTS.md, then follow <$ROOT>/.claude/skills/<stage>/SKILL.md.
-   Plan: <$ROOT>/ai-plans/<branch>/plan.md
+   Plan: <$PLAN>/plan.md
    Tests commit: <sha or none>
    User answer: <verbatim, only when resuming after a question>
    End with STAGE_OK: <stage> or STAGE_BLOCKED: <numbered questions>.
    ```
 
 4. **Between stages**, yourself, with git:
-   - **Scope guard.** List changed files per repo. Revert anything outside Boundaries; after
-     `implement-tests`, revert anything outside Test paths. Note it in `state.md`.
+   - **Scope guard.** List changed files per repo. Revert anything outside Boundaries and `$PLAN`;
+     after `implement-tests`, anything outside Test paths and `$PLAN`. Note it in `state.md`.
    - **Test guard** (after `implement` and `review`, when there is a tests commit):
      `git diff <tests-sha> -- <test paths>`. Restore from `<tests-sha>` every file where a test was
      deleted or skipped, or an assertion or expected value was removed or changed. Keep import and
      setup edits and list them for review. Re-run that file's command once and note the result.
-   - **Commit locally:** `<ISSUE-ID> <what the stage did>` (tests: `<ISSUE-ID> Add failing tests for …`).
-     Record the sha in `state.md`. `create-pr` pushes.
+   - **Commit locally:** `git add -A` (the `$PLAN` reports included), then
+     `<ISSUE-ID> <what the stage did>` (tests: `<ISSUE-ID> Add failing tests for …`). Record the sha
+     in `state.md`; it goes into the next stage's commit. `create-pr` pushes.
 5. **Report:** stages run, commits, restored tests, review's Open items, PR links.
 
 ## Recover on your own

@@ -13,7 +13,7 @@ You plan; a cheaper model builds later and cannot ask you anything. Spend effort
 results: decide every ambiguous behaviour, find the pattern to copy, foresee the traps, and define
 how "done" is proven. Do not pre-write the code.
 
-**Boundary:** write only `$ROOT/ai-plans/<branch>/plan.md`. Never edit code, tests, or config, and
+**Boundary:** write only `$PLAN/plan.md` (see `AGENTS.md`). Never edit code, tests, or config, and
 never start implementation. Approval covers exactly the plan shown.
 
 ## 1. Ground
@@ -53,6 +53,10 @@ At most five questions. None → go straight to the plan.
 
 ## 4. Write the plan
 
+First create the branch's worktree for the main repo (usually apaleo; command in `AGENTS.md`). The
+branch already exists → `git -C $ROOT/<repo> worktree add $ROOT/worktrees/<branch>/<repo> <branch>`;
+already checked out somewhere → use the path from `git worktree list`. Write `$PLAN/plan.md` there.
+
 One file for a cold reader on a cheaper model. If that reader would have to pick a name, a
 placement, a status code, or a behaviour, the plan is not done. One line per decision; don't
 restate `AGENTS.md` or rules. Aim for ~120 lines on small changes, ~250 on large ones.
@@ -86,7 +90,7 @@ In: … · Out: …
 ## Tests
 | AC | Layer | File | Test name (literal) | Command |
 
-## Boundaries                     ← paths relative to worktrees/<branch>/
+## Boundaries                     ← paths relative to worktrees/<branch>/; $PLAN is always allowed
 Product paths: `apaleo/src/<Area>/**`, …
 Test paths: `apaleo/test/<Area>.Tests/**`, `apaleo/e2e/tests/<area>/**`
 
@@ -117,16 +121,19 @@ Examples: AC-1…AC-n (<h> happy, <n> negative)
 Decisions: D1 … · Assumptions: A1 … (reply "no A1" to change one)
 Traps: <n> · Out of scope: …
 Lane: manual → /implement | pipeline → <stages>
-Worktrees to create: <repo → branch>
-Plan: <absolute path>
+Worktrees: <repo → branch>
+Plan: <absolute path to plan.md>
 Approve this plan and start implementation?
 ```
 
-Stop. Ticket text, a lane choice, or "plan this" is not approval. A change → show the delta and ask again.
+Stop. Ticket text, a lane choice, "plan this", or an answer to the questions (including `ok`) is not
+approval: after the answers, write the plan and show this summary first. A change → update `plan.md`, show
+the delta, and ask again.
 
 On approval:
-1. Create worktrees only for the repos in Boundaries (command in `AGENTS.md`). The branch already
-   exists → `git -C $ROOT/<repo> worktree add $ROOT/worktrees/<branch>/<repo> <branch>`; already
-   checked out somewhere → use the path from `git worktree list`.
-2. Hand off. Pipeline → run `/implement-pipeline <branch>`. Manual → tell the user to run
-   `/implement <branch>` in a new chat, so the builder works from the plan, not this conversation.
+1. Commit the plan as the branch's first commit, in the main repo's worktree:
+   `git add ai-plans && git commit -m "<ISSUE-ID> Add plan for <summary>"`. A later revision is
+   committed as `<ISSUE-ID> Update plan: <what changed>`. Do not push.
+2. Create worktrees for any other repos in Boundaries the same way.
+3. Hand off: tell the user to run `/implement-pipeline <branch>` (pipeline) or `/implement <branch>`
+   (manual) in a new chat, so the next stage works from the plan, not this conversation.

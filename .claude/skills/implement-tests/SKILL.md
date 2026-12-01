@@ -14,7 +14,7 @@ would trust, not tests that are easy to pass.
 
 ## Load
 
-`$ROOT/ai-plans/<branch>/plan.md`: **Examples** hold the expected values, **Tests** names each file,
+`$PLAN/plan.md`: **Examples** hold the expected values, **Tests** names each file,
 literal test name, and command, **Read first** names the test neighbours to copy. You may read the
 signatures and models of types the tests call, so they compile. Do not read method bodies under
 change or `progress.md`. Never take an expected value from production code.
@@ -48,7 +48,7 @@ status comparison *because the feature is missing*. Compile, import, fixture, or
 failures are not red. When tests call members that don't exist yet, write `Failure level: none` and
 name them; `/implement` proves red after its skeleton.
 
-Write `$ROOT/ai-plans/<branch>/red-proof.md`: per test the AC, file, command, and the failing
+Write `$PLAN/red-proof.md`: per test the AC, file, command, and the failing
 assertion in one line (no compiler dumps), then **Unspecified edges**. Don't commit.
 
 End with `STAGE_OK: implement-tests` or `STAGE_BLOCKED: <numbered questions>`.

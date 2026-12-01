@@ -2,6 +2,9 @@
 paths:
   - "worktrees/**/development/**/*"
   - "worktrees/**/e2e/**/*"
+# Cursor reads the two keys below from .cursor/rules/<name>.mdc (a link to this file)
+globs: worktrees/**/development/**/*,worktrees/**/e2e/**/*
+alwaysApply: false
 ---
 
 # Service E2E paths

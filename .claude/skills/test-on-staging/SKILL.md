@@ -19,4 +19,4 @@ effort: medium
 5. **Ask first** before anything that reaches other accounts, staging-wide settings or flags, sends
    emails or webhooks, or can't be cleaned up. Never write to production or to a database directly.
 6. **Verdict per change:** SAFE TO DEPLOY · QUICK FIX FIRST · REVERT · WAIT, with the evidence for each
-   check. Save it to `$ROOT/ai-plans/<branch>/staging-smoke.md`.
+   check. Save it to `$PLAN/staging-smoke.md`.

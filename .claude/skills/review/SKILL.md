@@ -23,8 +23,8 @@ drop it. Never commit or push.
 
 ## Setup
 
-- Diff: `git diff origin/master...HEAD` plus uncommitted changes, in every repo under
-  `$ROOT/worktrees/<branch>/`.
+- Diff: `git diff origin/master...HEAD -- . ':!ai-plans'` plus uncommitted changes, in every repo
+  under `$ROOT/worktrees/<branch>/`. The `$PLAN` folder is the spec, not code under review.
 - From `plan.md` read only **Outcome**, **Examples**, and **Boundaries**. Do not read `progress.md` or
   other author notes; independence is the point. Without a plan, review against the PR description.
 - Read every changed file in full, and the callers of every changed public member.
@@ -77,7 +77,7 @@ existing tests. Rerun the affected tests and revert any polish that breaks them.
 
 ## Report
 
-Write `$ROOT/ai-plans/<branch>/review-<n>.md` (next free `n`), `none` under empty headings:
+Write `$PLAN/review-<n>.md` (next free `n`), `none` under empty headings:
 
 ```markdown
 ## Fixed

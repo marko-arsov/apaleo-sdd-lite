@@ -3,6 +3,9 @@ paths:
   - "worktrees/**/apaleo/src/**/*.cs"
   - "worktrees/**/apaleo/src/**/Infrastructure/Authorization/**/*"
   - "worktrees/**/identity/**/*"
+# Cursor reads the two keys below from .cursor/rules/<name>.mdc (a link to this file)
+globs: worktrees/**/apaleo/src/**/*.cs,worktrees/**/apaleo/src/**/Infrastructure/Authorization/**/*,worktrees/**/identity/**/*
+alwaysApply: false
 ---
 
 # Authorization paths

@@ -24,5 +24,5 @@ attach() {
 
 attach apaleo "${1:-}"
 attach development "${2:-}"
-mkdir -p "$ROOT/worktrees" "$ROOT/ai-plans"
+mkdir -p "$ROOT/worktrees"
 echo "Ready. Run: cd \"$ROOT\" && claude   then   /specify SL-123"
