@@ -1,66 +1,90 @@
 ---
 name: implement-pipeline
-description: The orchestrator. Runs the approved plan's stages one after another, each in a fresh subagent on its own model, handing off only through files. Retries and recovers on its own and restores any test that was weakened.
+description: The orchestrator. Runs the approved plan's stages one after another, each in a fresh headless session on its own model (Claude Code or Cursor CLI), handing off only through files. Re-runs the tests itself, restores weakened tests, retries, and resumes a stage after a question.
 disable-model-invocation: true
-argument-hint: "<branch> [--stages implement-tests,implement,review,create-pr]"
+argument-hint: "<branch> [--stages implement-tests,implement,review,create-pr] [--answer '<text>']"
 ---
 
 # Implement pipeline — the orchestrator
 
-You supervise; you don't build. Keep your context small: give stages paths, never your reasoning.
+You supervise; you don't build. Never trust a stage's report: check its work with the commands
+below. Keep your context small: give stages paths, never your reasoning.
 
-## Stages
+## Stages and routes
 
-Taken from plan.md `## Lane`; `--stages` overrides it for this run only. `implement` is always
-included; order is fixed.
+Stages come from plan.md `## Lane`; `--stages` overrides them for this run only. `implement` is
+always included; the order is fixed. Each stage's route (`provider:model[:effort]`) comes from the
+Lane's `Routes:` line, else this table:
 
-| Stage | Model | Procedure |
-|---|---|---|
-| implement-tests | opus | `.claude/skills/implement-tests/SKILL.md` |
-| implement | sonnet | `.claude/skills/implement/SKILL.md` |
-| review | opus | `.claude/skills/review/SKILL.md` |
-| create-pr | sonnet | `.claude/skills/create-pr/SKILL.md` |
+| Stage | Default route |
+|---|---|
+| implement-tests | `cursor:claude-sonnet-5-5-high` |
+| implement | `cursor:grok-4.7-high` |
+| review | `claude:opus:high` |
+| create-pr | `claude:sonnet:low` |
+
+Start each stage from `$ROOT` as a new background job (Claude Code: `run_in_background`; Cursor: a
+background terminal), logging to `$ROOT/.local/pipeline/<ISSUE-ID>/<stage>-<attempt>.json`:
+
+```bash
+# claude:<model>[:<effort>]
+claude -p "<prompt>" --model <model> --effort <effort> --permission-mode auto --output-format json > <log>
+# cursor:<model>
+cursor-agent -p "<prompt>" --model <model> --trust --auto-review --output-format json --workspace "$ROOT" > <log>
+```
+
+Wait for the job to finish; never kill a stage for being slow. The log's `result` is the stage's
+report and `session_id` its session. A missing CLI, or an auth, quota, or unknown-model error →
+stop and tell the user; never switch models silently.
+
+Prompt (exactly):
+
+```text
+You are the <stage> stage of the Apaleo SDD pipeline, in pipeline mode.
+Workspace: <$ROOT> · Branch: <branch> · Worktree: <$ROOT>/worktrees/<branch>/
+Stages in this run: <list>
+Read <$ROOT>/AGENTS.md, then follow <$ROOT>/.claude/skills/<stage>/SKILL.md.
+Plan: <$PLAN>/plan.md
+Tests commit: <sha or none>
+Failing checks to fix: <log path, only on a retry after a failed check>
+End with STAGE_OK: <stage> or STAGE_BLOCKED: <numbered questions>.
+```
 
 ## Run
 
-1. **Preflight.** `plan.md` exists. Each Boundaries repo has a clean worktree on `<branch>` (or only
-   leftovers that `state.md` says belong to an interrupted stage). If the plan has E2E, Docker is
-   running (`open -a Docker`, wait up to two minutes).
+1. **Preflight.** `plan.md` exists. Each Boundaries repo has a worktree on `<branch>`, clean except
+   leftovers `state.md` assigns to an interrupted stage. If the plan has local E2E, Docker is running
+   (`open -a Docker`, wait up to two minutes).
 2. **State.** Read or create `$PLAN/state.md`, one line per stage:
-   `stage | pending/done/blocked | commit sha | note`. Skip stages already `done`; that is resume.
-3. **Each stage** runs in a fresh subagent (Claude Code: Agent tool, `general-purpose`, the model
-   above; Cursor: its subagent tool, with the closest model it offers) with exactly this prompt:
+   `stage | pending/done/blocked | route | session id | commit sha | note`. Skip `done` stages (resume).
+3. **Run the stage** as above.
+4. **Check it yourself**, in every repo of the branch, before anything else:
+   - **Scope.** `git status --porcelain` and `git diff --name-only <tests-sha or origin/master>`. Revert
+     every file outside Boundaries and `$PLAN` (`git checkout -- <file>`, or delete a new file); after
+     `implement-tests`, everything outside Test paths and `$PLAN`.
+   - **Tests not weakened** (after `implement` and `review`, when there is a tests commit):
+     `git diff --name-status <tests-sha> -- <test paths>` → restore any deleted test file;
+     `git diff <tests-sha> -- <test paths>` → restore every file with an added skip
+     (`Skip =`, `[Ignore]`, `.skip(`, `xit(`, `xdescribe(`, `.only(`) or a removed or changed line
+     holding an assertion (`Should`, `Assert.`, `expect(`, `Verify(`, `Times.`). Restore with
+     `git checkout <tests-sha> -- <file>`. Keep import and setup edits; list them for review.
+   - **Tests pass** (after `implement` and `review`): run every command in the plan's Tests table
+     yourself, except rows marked CI only. Record each exit code in `state.md`. A failure → save the
+     output to `$ROOT/.local/pipeline/<ISSUE-ID>/failing-<stage>.log` and rerun the stage in a new
+     session with that path (at most two retries). After `implement-tests`, the new tests must fail
+     or not compile; all green there means the tests don't test the change → rerun that stage.
+5. **Commit locally:** `git add -A` (the `$PLAN` reports included), then
+   `<ISSUE-ID> <what the stage did>` (tests: `<ISSUE-ID> Add failing tests for …`). Record the sha in
+   `state.md`. Only `create-pr` pushes.
+6. **Report:** per stage the route, attempts, commit, and check results; restored tests; review's
+   Open items; PR links.
 
-   ```text
-   You are the <stage> stage of the Apaleo SDD pipeline, in pipeline mode.
-   Workspace: <$ROOT> · Branch: <branch> · Worktree: <$ROOT>/worktrees/<branch>/
-   Stages in this run: <list>
-   Read <$ROOT>/AGENTS.md, then follow <$ROOT>/.claude/skills/<stage>/SKILL.md.
-   Plan: <$PLAN>/plan.md
-   Tests commit: <sha or none>
-   User answer: <verbatim, only when resuming after a question>
-   End with STAGE_OK: <stage> or STAGE_BLOCKED: <numbered questions>.
-   ```
+## Questions and recovery
 
-4. **Between stages**, yourself, with git:
-   - **Scope guard.** List changed files per repo. Revert anything outside Boundaries and `$PLAN`;
-     after `implement-tests`, anything outside Test paths and `$PLAN`. Note it in `state.md`.
-   - **Test guard** (after `implement` and `review`, when there is a tests commit):
-     `git diff <tests-sha> -- <test paths>`. Restore from `<tests-sha>` every file where a test was
-     deleted or skipped, or an assertion or expected value was removed or changed. Keep import and
-     setup edits and list them for review. Re-run that file's command once and note the result.
-   - **Commit locally:** `git add -A` (the `$PLAN` reports included), then
-     `<ISSUE-ID> <what the stage did>` (tests: `<ISSUE-ID> Add failing tests for …`). Record the sha
-     in `state.md`; it goes into the next stage's commit. `create-pr` pushes.
-5. **Report:** stages run, commits, restored tests, review's Open items, PR links.
-
-## Recover on your own
-
-- A stage crashed, hit a provider or timeout error, or ended without a marker → run it again in a
-  new fresh subagent, at most twice, and say why.
-- Docker down → start it and retry. The local stack is busy with another branch → wait and retry;
-  never stop someone else's containers.
-- `STAGE_BLOCKED` whose answer is already in `plan.md`, `AGENTS.md`, or the code → answer it with
-  the citation and rerun the stage with that answer.
-- Ask the user only for a real product or scope decision, credentials, or a spent retry budget.
-  Relay their answer verbatim. A material plan change goes back to `/specify`.
+- `STAGE_BLOCKED` whose answer is already in `plan.md`, `AGENTS.md`, or the code → answer it with the
+  citation by resuming **the same session**: `claude -p --resume <session id> "<answer>" …` or
+  `cursor-agent -p --resume <session id> "<answer>" …` (same flags, new log).
+- Otherwise ask the user and stop. `/implement-pipeline <branch> --answer '<text>'` resumes that
+  session with the answer verbatim. A material plan change goes back to `/specify`.
+- A stage that crashed, timed out at the provider, or ended without a marker → a new session, at
+  most twice, and say why. Docker down → start it and retry; never stop another branch's containers.

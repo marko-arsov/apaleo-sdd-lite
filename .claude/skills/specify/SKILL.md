@@ -98,12 +98,14 @@ Test paths: `apaleo/test/<Area>.Tests/**`, `apaleo/e2e/tests/<area>/**`
 
 ## Lane
 manual  |  pipeline: implement-tests → implement → review → create-pr
+Routes: implement-tests=cursor:claude-sonnet-5-5-high · implement=cursor:grok-4.7-high · review=claude:opus:high
 ```
 
 - **Examples tell sources apart.** When a value could come from several places, give each a
   different number so the wrong source fails visibly.
 - **Every AC has a test**, negative paths too. E2E is the source of truth for API behaviour. Test
-  names are the literal method name or `it()` title. A defect gets a regression test that fails today.
+  names are the literal method name or `it()` title. A test that only CI can run says `CI only` in
+  the Command column. A defect gets a regression test that fails today.
 - **Pre-mortem.** Imagine it shipped and broke, or drew a wave of PR comments. Turn the three
   likeliest causes into ACs, traps, or decisions.
 - **Cold read.** Re-read the plan as someone who never saw this chat. If you can start a subagent,

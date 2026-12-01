@@ -41,14 +41,14 @@ Then `/specify SL-123`.
 
 ## Core skills
 
-| Skill | Role | Model |
+| Skill | Role | Default model (pipeline route) |
 |---|---|---|
 | `/specify` | **Planner.** Researches ticket and code, asks only what the code can't answer (with a recommended answer), writes a plan with zero open decisions, fixes which files later stages may touch. Writes no code. | opus |
-| `/implement` | **Builder.** Follows the plan step by step, copying existing patterns, until the tests pass. Can't change committed tests. Manual lane: writes the tests first and reviews its own diff. | sonnet |
-| `/implement-tests` | **Test writer.** All tests before product code, exact values from the plan, data a wrong implementation fails on, proven red. Test files only. | opus |
-| `/review` | **Independent checker.** Fresh context, never sees the author's notes. Proven bugs, leaks, slow code; breaks the code on purpose to check the tests; polishes changed lines; catches weakened tests. | opus |
-| `/create-pr` | Commits code and plan, pushes, opens a draft PR filled from the repo's own PR template. | sonnet |
-| `/implement-pipeline` | **Orchestrator.** Runs the approved stages, each in a fresh subagent on its own model, handing off only through files. Retries on its own and restores weakened tests. | — |
+| `/implement` | **Builder.** Follows the plan step by step, copying existing patterns, until the tests pass. Can't change committed tests. Manual lane: writes the tests first and reviews its own diff. | `cursor:grok-4.7-high` |
+| `/implement-tests` | **Test writer.** All tests before product code, exact values from the plan, data a wrong implementation fails on, proven red. Test files only. | `cursor:claude-sonnet-5-5-high` |
+| `/review` | **Independent checker.** Fresh context, never sees the author's notes. Proven bugs, leaks, slow code; breaks the code on purpose to check the tests; polishes changed lines; catches weakened tests. | `claude:opus:high` |
+| `/create-pr` | Commits code and plan, pushes, opens a draft PR filled from the repo's own PR template. | `claude:sonnet:low` |
+| `/implement-pipeline` | **Orchestrator.** Runs the approved stages, each in a fresh headless Claude Code or Cursor session on its own model, handing off only through files. Re-runs the tests itself, restores weakened tests, retries, and resumes a stage after a question. | — |
 
 ## Utilities
 
