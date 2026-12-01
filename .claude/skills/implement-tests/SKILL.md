@@ -38,7 +38,7 @@ Before each test ask: *which plausible wrong implementation would still pass thi
   them as **Unspecified edges**.
 - One behaviour per test, Arrange/Act/Assert, the neighbour's builders and helpers, poll helpers
   instead of sleeps, no ticket ids in comments.
-- E2E first for externally visible behaviour (`apaleo/e2e/tests`), then the unit and integration
+- E2E first for externally visible behaviour (`apaleo/e2e/tests`, load `e2e-test-engineering`), then the unit and integration
   tests the plan names.
 
 ## Prove red

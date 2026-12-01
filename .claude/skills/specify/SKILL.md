@@ -29,6 +29,8 @@ never start implementation. Approval covers exactly the plan shown.
 - Find the nearest neighbour: same domain, same verb, same layer, and its tests. Cite `repo/path:line`.
 - Endpoint work: survey the resource's whole action family (GET/POST/PUT/PATCH/DELETE) for
   layering, OPA, property scoping, and error order.
+- Check `casebook` for a known edge case in the area, and `api-standards` for endpoint shape,
+  status codes, and scopes. Cite what applies.
 - Establish current behaviour and the real callers. Never ask what the code can answer.
 
 ## 3. Ask — one batch

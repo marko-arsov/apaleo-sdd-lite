@@ -50,6 +50,7 @@ regression test → red → fix → green. Note red and green in `progress.md`.
   run the tests, and record the failing assertion in `progress.md` as **Red after skeleton** before
   writing any logic. Red is proven only by a failing assertion, never by a compile error.
 - Follow the steps, copying the cited neighbour. Only in-scope work; no refactors.
+- Load `clean-code` before writing C#, and `api-standards` for endpoint work.
 - Reuse before create: search first. A new type needs one line on why the existing one doesn't fit.
 - New API action → a matching OPA `endpoint_permissions` entry like its siblings. Property-association
   writes authorize old ∪ new property ids via `[ResourceMetadata]` + `IPropertyLevelRequestModel`.

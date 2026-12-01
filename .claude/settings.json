@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "apaleo": {
+      "source": { "source": "github", "repo": "apaleo/agent-skills" }
+    }
+  },
+  "enabledPlugins": {
+    "clean-code@apaleo": true,
+    "api-standards@apaleo": true,
+    "casebook@apaleo": true,
+    "e2e-test-engineering@apaleo": true
+  }
+}

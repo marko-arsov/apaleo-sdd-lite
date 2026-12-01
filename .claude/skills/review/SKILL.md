@@ -50,7 +50,7 @@ Use each lens (one subagent per lens when you can; you verify what they return):
 - **Performance:** no queries, OPA, or flag calls in loops; no double fetch; no whole-table loads or
   `ToList` before filtering; lists are bounded; reads use `AsNoTracking`; new filters have an index;
   `CancellationToken` is passed; no `.Result` or `.Wait()`.
-- **Contract:** behaviour matches every AC; v1 contract and enum wire values unchanged; regenerated
+- **Contract:** check endpoints against `api-standards` (its `review` skill); behaviour matches every AC; v1 contract and enum wire values unchanged; regenerated
   Swagger and proxies contain only this change; migrations are deploy-ahead safe.
 
 For each candidate: write the failure scenario (input → `repo/path:line` → wrong outcome); prove it,
@@ -69,10 +69,9 @@ under Open. Finish with no mutant left in `git diff`.
 
 ## Tier 2 — polish changed lines only
 
-Behaviour unchanged, lines this branch touches only: reuse an existing service, helper, or policy
-instead of new code; simplify (no nested ternaries, no Exists-then-Get); match the neighbour
-(the repo's own `AGENTS.md`, `.claude/rules`, file-scoped namespaces); delete comments
-that restate code or carry ticket ids; remove dead code and leftovers. Never touch assertions in
+Behaviour unchanged, lines this branch touches only. Apply `clean-code` and the repo's own
+`AGENTS.md` and `.claude/rules`; above all reuse an existing service, helper, or policy instead of new
+code, and remove dead code and leftovers. Never touch assertions in
 existing tests. Rerun the affected tests and revert any polish that breaks them.
 
 ## Report

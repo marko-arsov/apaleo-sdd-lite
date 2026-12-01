@@ -7,6 +7,17 @@ same name as one here, follow this workspace's file.
 **Each product repo's own `AGENTS.md` wins** over this file and `.claude/rules` (for example
 `apaleo/AGENTS.md`: constructors, comments, nullable). Read it before the first edit in that repo.
 
+## Team skills (apaleo/agent-skills, declared in `.claude/settings.json`)
+
+Use these instead of restating their content. If one isn't installed, say so and continue.
+
+| When | Skill |
+|---|---|
+| Writing or reviewing C# | `clean-code` |
+| Designing or reviewing an HTTP endpoint | `api-standards` (`resource-design`, `http-behavior`, `security`, `contract-lifecycle`) |
+| Changing behaviour in an area with a known edge case | `casebook` |
+| Writing E2E tests | `e2e-test-engineering` |
+
 ## Layout
 
 ```text
