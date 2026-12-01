@@ -12,7 +12,7 @@ file, no scripts or runtime.** Each skill is a short Markdown file you can read 
 ## Setup (one minute)
 
 ```bash
-git clone git@github.com:<owner>/apaleo-sdd-lite.git ~/Developer/apaleo-sdd-lite
+git clone git@github.com:marko-arsov/apaleo-sdd-lite.git ~/Developer/apaleo-sdd-lite
 cd ~/Developer/apaleo-sdd-lite
 ./setup.sh ~/path/to/apaleo ~/path/to/development   # links your clones; no paths = fresh clones
 claude
