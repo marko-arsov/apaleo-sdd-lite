@@ -4,6 +4,9 @@ Minimal spec-driven workflow: `/specify` → `/implement` or `/implement-pipelin
 `.claude/skills/<name>/SKILL.md`, path-scoped rules in `.claude/rules/`. If a personal skill has the
 same name as one here, follow this workspace's file.
 
+**Each product repo's own `AGENTS.md` wins** over this file and `.claude/rules` (for example
+`apaleo/AGENTS.md`: constructors, comments, nullable). Read it before the first edit in that repo.
+
 ## Layout
 
 ```text

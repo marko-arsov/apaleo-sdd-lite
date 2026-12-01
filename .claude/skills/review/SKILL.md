@@ -71,7 +71,7 @@ under Open. Finish with no mutant left in `git diff`.
 
 Behaviour unchanged, lines this branch touches only: reuse an existing service, helper, or policy
 instead of new code; simplify (no nested ternaries, no Exists-then-Get); match the neighbour
-(file-scoped namespaces, primary constructors with `Check.NotNull`, `.claude/rules`); delete comments
+(the repo's own `AGENTS.md`, `.claude/rules`, file-scoped namespaces); delete comments
 that restate code or carry ticket ids; remove dead code and leftovers. Never touch assertions in
 existing tests. Rerun the affected tests and revert any polish that breaks them.
 

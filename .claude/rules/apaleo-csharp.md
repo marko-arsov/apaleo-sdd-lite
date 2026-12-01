@@ -11,7 +11,7 @@ alwaysApply: false
 - Match the nearest same-domain neighbor before adding a type; cite `path:line`.
 - New C# files use file-scoped namespaces.
 - Application C# uses `Check.NotNull` / `Check.NotEmpty`, not `ArgumentNullException.ThrowIfNull` or `throw new ArgumentNullException`.
-- AutoWire / DI types that only capture dependencies use a primary constructor with `Check.NotNull` field initializers, not a classic constructor body. Extra constructor logic, `base(...)`, and multiple overloads may keep a classic constructor.
+- Constructors: follow the repo `AGENTS.md` (apaleo: drop `Check.NotNull` on injected dependencies in a constructor you touch; keep it on method arguments).
 - Do not add XML `<summary>` comments that only restate the member name, especially on private or internal helpers.
 - Application-service methods whose arguments are a resource id plus more than one additional primitive, and that have no body DTO, take a named command or query record. Keep HTTP `*Request` / query models at the controller; map there.
 - When collecting ChangeTracker entries of a known entity type or interface, use `Entries<T>()` rather than untyped `Entries()` plus `is T`.
