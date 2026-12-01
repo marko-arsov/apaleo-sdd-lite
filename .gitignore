@@ -1,0 +1,10 @@
+# This folder is also the workspace: apaleo/, development/, worktrees/ and ai-plans/ live here untracked.
+/*
+!/.gitignore
+!/README.md
+!/AGENTS.md
+!/CLAUDE.md
+!/setup.sh
+!/.claude/
+.claude/settings.local.json
+.DS_Store

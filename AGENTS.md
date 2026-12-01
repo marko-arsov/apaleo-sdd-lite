@@ -1,0 +1,56 @@
+# Apaleo workspace — SDD lite
+
+Minimal spec-driven workflow: `/specify` → `/implement` or `/implement-pipeline`. Skills live in
+`.claude/skills/<name>/SKILL.md`, path-scoped rules in `.claude/rules/`. If a personal skill has the
+same name as one here, follow this workspace's file.
+
+## Layout
+
+```text
+$ROOT/
+├── apaleo/  development/        # parked master checkouts — never switch branches here
+├── worktrees/<branch>/<repo>/   # all feature code
+└── ai-plans/<branch>/           # plan.md (approved), progress.md, red-proof.md, review-<n>.md, state.md
+```
+
+`$ROOT` is the folder holding this file plus `apaleo/` and `development/`. Inside a worktree it is
+the part of the path before `/worktrees/`.
+
+## Git
+
+- Base `master`, remote `github.com/apaleo/<repo>`. Never push to master. Never force-push.
+- Branch = the Linear issue's `gitBranchName` (`<github-login>/sl-<id>-<slug>`), same name in every repo.
+- Commit subject: `SL-123 <imperative summary>`; schema-only `[DB-MIGRATION] SL-123 …`. No AI attribution.
+- New worktree: `git -C $ROOT/apaleo worktree add -b <branch> $ROOT/worktrees/<branch>/apaleo origin/master`.
+  Add `development` only for payment E2E; other repos (identity, …) only when the plan names them.
+
+## Commands (run inside the repo's worktree)
+
+```bash
+dotnet build Apaleo.sln -c Debug
+dotnet test test/Apaleo.<Area>.Tests/Apaleo.<Area>.Tests.csproj -c Debug --filter 'FullyQualifiedName~Foo'
+APALEO_TreatWarningsAsErrors=True APALEO_RunAnalyzersDuringBuild=True dotnet build Apaleo.sln -c Release  # CI-equivalent
+# E2E, one file, from apaleo/e2e (local stack from development running, GitHub Packages auth)
+yarn test -- tests/<area>/<file>-spec.ts
+# Payment E2E, from development
+npm run test:file -- ./src/tests/payment/<file>-spec.ts
+```
+
+Never run the full E2E suite locally. Never run destructive tests against staging or production.
+
+## The Apaleo rules behind the worst bugs
+
+- Copy the nearest same-domain neighbour; cite `repo/path:line` before creating a type.
+- Tenancy: account via `IScopeContext` + EF `AccountCode`; property via OPA + `IEntityPropertyIdsRetriever`.
+  A missing property check is a data leak (IDOR).
+- Authorization is OPA-first. Every new action needs a matching `endpoint_permissions` entry. Prefer the
+  default `core/decision`.
+- Public v1 Swagger contracts are stable. Regenerate `e2e/proxy/<module>`; never hand-edit generated code.
+- Migrations use Taskfile and deploy-ahead order; never combine a drop/rename with removing the entity property.
+- Never weaken, skip, delete, or filter out a test to get green.
+
+## Never
+
+- Secrets in tracked files, plans, or PR text. Never commit a `.npmrc` token or an Identity-scope strip.
+- Refactors outside the approved plan.
+- Post comments, resolve threads, or message people as the user without explicit approval of that exact text.
