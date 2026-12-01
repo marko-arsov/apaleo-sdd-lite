@@ -29,8 +29,9 @@ No AI attribution or trailers.
 
 ## 3. Push
 
-`git push -u origin <branch>`. Never force. Rejected → stop and say why (remote moved: suggest
-`/sync-master`).
+`git push -u origin <branch>`. Never force. Rejected because `origin/<branch>` has commits you lack
+(CI often pushes generated Swagger and `e2e/proxy` clients back) → `git pull --no-rebase origin <branch>`;
+if that merge is clean, rerun the plan's unit test commands and push again; on a conflict, stop and ask.
 
 ## 4. Draft PR
 
