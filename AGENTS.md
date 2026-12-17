@@ -55,7 +55,7 @@ A headless `cursor-agent` uses `--workspace` set to that same checkout.
 
 - Base `master`, remote `github.com/apaleo/<repo>`. Never push to master. Never force-push.
 - Branch = the Linear issue's `gitBranchName` (`<github-login>/sl-<id>-<slug>`), same name in every repo.
-- Commit subject: `SL-123 <imperative summary>`; schema-only `[DB-MIGRATION] SL-123 …`. No AI attribution.
+- Commit subject: `SL-123 <imperative summary>`; schema-only `[DB-MIGRATION] SL-123 …`.
 - New worktree: `$ROOT/worktree.sh <branch> --from-master [repo ...]`. An existing branch:
   `$ROOT/worktree.sh <branch> [repo ...]`. Default repo is `apaleo`. The script refuses to switch a
   parked clone off `master`. A repo missing from `$ROOT` → run `$ROOT/setup.sh <repo>` (clones it) or

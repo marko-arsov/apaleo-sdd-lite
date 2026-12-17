@@ -75,6 +75,12 @@ End with STAGE_OK: <stage> or STAGE_BLOCKED: <numbered questions>.
      output to `$ROOT/.local/pipeline/<ISSUE-ID>/failing-<stage>.log` and rerun the stage in a new
      session with that path (at most two retries). After `implement-tests`, the new tests must fail
      or not compile; all green there means the tests don't test the change → rerun that stage.
+   - **PR body** (after `create-pr`): `gh pr view <branch> --json title,body`. The title is the plan's
+     H1. The body has `## What and why`, `## How it was tested`, and `## Risks and announcements`,
+     in that order, and no `<!--`. The first line under What and why is `Linear: None`, unless
+     `plan.md` contains a `linear.app` URL, in which case that line is `Linear: [<id>](<that url>)`
+     and no other `linear.app` URL appears. Any other Linear line → rewrite it and `gh pr edit
+     --body-file`.
 5. **Commit locally:** `git add -A` (the `$PLAN` reports included), then
    `<ISSUE-ID> <what the stage did>` (tests: `<ISSUE-ID> Add failing tests for …`). Record the sha in
    `state.md`. Only `create-pr` pushes.
