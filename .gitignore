@@ -5,6 +5,8 @@
 !/AGENTS.md
 !/CLAUDE.md
 !/setup.sh
+!/worktree.sh
+!/worktree_test.sh
 !/.claude/
 !/.cursor/
 .claude/settings.local.json

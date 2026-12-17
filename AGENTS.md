@@ -36,16 +36,30 @@ repo (usually apaleo). Find it with `ls $ROOT/worktrees/<branch>/*/ai-plans/*/pl
 of the feature: it is committed on the branch, reviewed in the PR, and merged with the code. Changes
 to `$PLAN` are always in scope.
 
+## Cursor session
+
+`$ROOT` is the lite repo. The code you change is a different repo at
+`$ROOT/worktrees/<branch>/<repo>`. Before the first edit, commit, or pull request, point the Cursor
+chat at that checkout:
+
+- `move_agent_to_root` to the feature checkout. One repo: `rootPath` is that path. Several:
+  `rootPaths` lists those checkouts only, apaleo first. Never `$ROOT`, and never the
+  `worktrees/<branch>` folder itself. That folder is not a git repo, so the diff and the commit
+  button would stay on the lite repo.
+- `SetActiveBranch` with `path` of the first checkout and `branchName` set to `<branch>`. Call it
+  again after the first commit on the branch.
+
+A headless `cursor-agent` uses `--workspace` set to that same checkout.
+
 ## Git
 
 - Base `master`, remote `github.com/apaleo/<repo>`. Never push to master. Never force-push.
 - Branch = the Linear issue's `gitBranchName` (`<github-login>/sl-<id>-<slug>`), same name in every repo.
 - Commit subject: `SL-123 <imperative summary>`; schema-only `[DB-MIGRATION] SL-123 …`. No AI attribution.
-- New worktree: `git -C $ROOT/apaleo worktree add -b <branch> $ROOT/worktrees/<branch>/apaleo origin/master`,
-  with `$ROOT` written out as an absolute path (`git -C` resolves a relative path inside the repo).
-  Add `development` only for payment E2E; other repos (webhook, docs, identity, …) only when the plan
-  names them. A repo missing from `$ROOT` → run `$ROOT/setup.sh <repo>` (clones it) or
-  `$ROOT/setup.sh <repo>=<path to your clone>` (links it).
+- New worktree: `$ROOT/worktree.sh <branch> --from-master [repo ...]`. An existing branch:
+  `$ROOT/worktree.sh <branch> [repo ...]`. Default repo is `apaleo`. The script refuses to switch a
+  parked clone off `master`. A repo missing from `$ROOT` → run `$ROOT/setup.sh <repo>` (clones it) or
+  `$ROOT/setup.sh <repo>=<path to your clone>` (links it). `ASK:` from the script means stop and ask.
 
 ## Commands (run inside the repo's worktree)
 

@@ -21,7 +21,7 @@ Lane's `Routes:` line, else this table:
 | implement-tests | `cursor:claude-sonnet-5-5-high` |
 | implement | `cursor:grok-4.7-high` |
 | review | `claude:opus:high` |
-| create-pr | `claude:sonnet:low` |
+| create-pr | `cursor:grok-4.7-high` |
 
 Start each stage from `$ROOT` as a new background job (Claude Code: `run_in_background`; Cursor: a
 background terminal), logging to `$ROOT/.local/pipeline/<ISSUE-ID>/<stage>-<attempt>.json`:
@@ -30,7 +30,7 @@ background terminal), logging to `$ROOT/.local/pipeline/<ISSUE-ID>/<stage>-<atte
 # claude:<model>[:<effort>]
 claude -p "<prompt>" --model <model> --effort <effort> --permission-mode auto --output-format json > <log>
 # cursor:<model>
-cursor-agent -p "<prompt>" --model <model> --trust --auto-review --output-format json --workspace "$ROOT" > <log>
+cursor-agent -p "<prompt>" --model <model> --trust --auto-review --output-format json --workspace "<main repo worktree>" > <log>
 ```
 
 Wait for the job to finish; never kill a stage for being slow. The log's `result` is the stage's
@@ -41,7 +41,8 @@ Prompt (exactly):
 
 ```text
 You are the <stage> stage of the Apaleo SDD pipeline, in pipeline mode.
-Workspace: <$ROOT> · Branch: <branch> · Worktree: <$ROOT>/worktrees/<branch>/
+Workspace: the feature git checkout, not the lite folder. Branch: <branch>.
+Checkout: <$ROOT>/worktrees/<branch>/<repo>
 Stages in this run: <list>
 Read <$ROOT>/AGENTS.md, then follow <$ROOT>/.claude/skills/<stage>/SKILL.md.
 Plan: <$PLAN>/plan.md
@@ -52,8 +53,9 @@ End with STAGE_OK: <stage> or STAGE_BLOCKED: <numbered questions>.
 
 ## Run
 
-1. **Preflight.** `plan.md` exists. Each Boundaries repo has a worktree on `<branch>`, clean except
-   leftovers `state.md` assigns to an interrupted stage. If the plan has local E2E, Docker is running
+1. **Preflight.** `plan.md` exists. `$ROOT/worktree.sh <branch> <repos in Boundaries>` so each repo
+   is on `<branch>`. `ASK:` means stop. Clean except leftovers `state.md` assigns to an interrupted
+   stage. If the plan has local E2E, Docker is running
    (`open -a Docker`, wait up to two minutes).
 2. **State.** Read or create `$PLAN/state.md`, one line per stage:
    `stage | pending/done/blocked | route | session id | commit sha | note`. Skip `done` stages (resume).

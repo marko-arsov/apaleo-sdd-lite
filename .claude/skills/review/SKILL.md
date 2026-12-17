@@ -23,6 +23,8 @@ drop it. Never commit or push.
 
 ## Setup
 
+- On Cursor, follow **Cursor session** in `AGENTS.md` before any edit. Pipeline review edits the
+  feature checkout; direct review edits nothing until the user picks.
 - Diff: `git diff origin/master...HEAD -- . ':!ai-plans'` plus uncommitted changes, in every repo
   under `$ROOT/worktrees/<branch>/`. The `$PLAN` folder is the spec, not code under review.
 - From `plan.md` read only **Outcome**, **Examples**, and **Boundaries**. Do not read `progress.md` or

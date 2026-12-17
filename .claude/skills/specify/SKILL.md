@@ -55,9 +55,9 @@ At most five questions. None → go straight to the plan.
 
 ## 4. Write the plan
 
-First create the branch's worktree for the main repo (usually apaleo; command in `AGENTS.md`). The
-branch already exists → `git -C $ROOT/<repo> worktree add $ROOT/worktrees/<branch>/<repo> <branch>`;
-already checked out somewhere → use the path from `git worktree list`. Write `$PLAN/plan.md` there.
+Create the main repo worktree with `$ROOT/worktree.sh <branch> --from-master` (the branch already
+exists: omit `--from-master`). `ASK:` means stop and ask; do not invent a git command. On Cursor,
+follow **Cursor session** in `AGENTS.md` before writing `plan.md`.
 
 One file for a cold reader on a cheaper model. If that reader would have to pick a name, a
 placement, a status code, or a behaviour, the plan is not done. One line per decision; don't
@@ -98,7 +98,7 @@ Test paths: `apaleo/test/<Area>.Tests/**`, `apaleo/e2e/tests/<area>/**`
 
 ## Lane
 manual  |  pipeline: implement-tests → implement → review → create-pr
-Routes: implement-tests=cursor:claude-sonnet-5-5-high · implement=cursor:grok-4.7-high · review=claude:opus:high
+Routes: implement-tests=cursor:claude-sonnet-5-5-high · implement=cursor:grok-4.7-high · review=claude:opus:high · create-pr=cursor:grok-4.7-high
 ```
 
 - **Examples tell sources apart.** When a value could come from several places, give each a
@@ -138,6 +138,6 @@ On approval:
 1. Commit the plan as the branch's first commit, in the main repo's worktree:
    `git add ai-plans && git commit -m "<ISSUE-ID> Add plan for <summary>"`. A later revision is
    committed as `<ISSUE-ID> Update plan: <what changed>`. Do not push.
-2. Create worktrees for any other repos in Boundaries the same way.
+2. `$ROOT/worktree.sh <branch> <other repos named in Boundaries>`.
 3. Hand off: tell the user to run `/implement-pipeline <branch>` (pipeline) or `/implement <branch>`
    (manual) in a new chat, so the next stage works from the plan, not this conversation.

@@ -9,7 +9,8 @@ effort: low
 
 # Create PR
 
-Work in each repo under `$ROOT/worktrees/<branch>/` that differs from `origin/master`. Read
+On Cursor, follow **Cursor session** in `AGENTS.md` before committing. Work in each repo under
+`$ROOT/worktrees/<branch>/` that differs from `origin/master`. Read
 `$PLAN/plan.md` (title, Outcome, Scope, Decisions, Tests) and, when present, `$PLAN/state.md` and
 `$PLAN/progress.md` for what was actually run.
 

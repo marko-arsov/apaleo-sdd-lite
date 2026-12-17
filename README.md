@@ -1,16 +1,22 @@
 # Apaleo SDD lite
 
-Spec-driven development for Apaleo, kept small on purpose: **6 core skills, 8 utilities, one plan
-file, no scripts or runtime.** Each skill is a short Markdown file you can read in two minutes.
+A small, shareable copy of the [Apaleo agent workflow](https://github.com/marko-arsov/apaleo-agent-workflow).
+You write one plan, build from it, check it, and open a draft pull request. Each step is a short
+Markdown skill.
 
-- **Minimal.** Plan → build → check → PR. Nothing else to learn.
-- **Spec ships with the code.** `ai-plans/<ISSUE-ID>/plan.md` is committed on the branch and reviewed in the PR.
-- **Token-conscious.** One `plan.md` is the only handoff between stages. Skills load only when you call
-  them. C#, auth, and E2E rules load only when a file on those paths is touched.
-- **Apaleo-specific.** OPA and tenancy, stable v1 contracts, migrations, E2E layout, and Linear branch
-  names are built in.
+The full workflow is the personal pipeline: a scripted runner, more stages, and stricter checks.
+This repo is that same flow as skills, plus `worktree.sh`, so a teammate can clone it and start
+with `/specify`. Session notes and the wider picture are in
+[SDD Day, Team A](https://app.notion.com/p/apaleo/SDD-Day-Team-A-42904b9ee10b8174bd52c750871f1f20).
 
-## Setup (one minute)
+What stays:
+
+- **The plan ships with the code.** `ai-plans/<ISSUE-ID>/plan.md` is committed on the branch and reviewed in the PR. It is the only handoff between stages.
+- **Two ways to build.** Manual: you run `/implement`, then `/create-pr`. Pipeline: `/implement-pipeline` runs each stage in a fresh headless session, re-runs the tests, and restores a test that was weakened to get green.
+- **Apaleo rules where they bite.** OPA and tenancy, stable v1 contracts, migrations, the E2E layout, and Linear branch names. C#, auth, and E2E rules load only when a file on those paths is touched.
+- **Parked clones stay on master.** `worktree.sh` creates `worktrees/<branch>/<repo>`. That folder is the feature git repo. In Cursor, point the chat at it before the first edit or commit, or the diff stays on this lite repo.
+
+## Setup
 
 ```bash
 git clone git@github.com:marko-arsov/apaleo-sdd-lite.git ~/Developer/apaleo-sdd-lite
@@ -20,7 +26,7 @@ cd ~/Developer/apaleo-sdd-lite
 claude
 ```
 
-Then `/specify SL-123`.
+Then `/specify SL-123`. Approve the plan it shows. That commits the plan and tells you which command to run next.
 
 ## The flow
 
@@ -31,7 +37,7 @@ Then `/specify SL-123`.
                                    [implement-tests] ► implement ► [review] ► create-pr
 ```
 
-`/specify` recommends the lane; you confirm it when you approve the plan.
+`/specify` recommends the lane. You confirm it when you approve the plan.
 
 | Lane | Use it for |
 |---|---|
@@ -39,16 +45,20 @@ Then `/specify SL-123`.
 | Pipeline + implement-tests | Unclear cause, several test layers, several repos |
 | Pipeline + implement-tests + review | Auth, money, tenancy, schema, public contract, data fixes |
 
+On the manual lane, `/implement` writes the tests first and reviews its own diff. On the pipeline, tests are a separate stage committed before product code, and `/review` is a fresh session that never sees the author's notes.
+
 ## Core skills
 
-| Skill | Role | Default model (pipeline route) |
+Six skills. The model column is the pipeline route. Calling a skill yourself uses the model in that skill's frontmatter.
+
+| Skill | Role | Pipeline route |
 |---|---|---|
-| `/specify` | **Planner.** Researches ticket and code, asks only what the code can't answer (with a recommended answer), writes a plan with zero open decisions, fixes which files later stages may touch. Writes no code. | opus |
-| `/implement` | **Builder.** Follows the plan step by step, copying existing patterns, until the tests pass. Can't change committed tests. Manual lane: writes the tests first and reviews its own diff. | `cursor:grok-4.7-high` |
-| `/implement-tests` | **Test writer.** All tests before product code, exact values from the plan, data a wrong implementation fails on, proven red. Test files only. | `cursor:claude-sonnet-5-5-high` |
-| `/review` | **Independent checker.** Fresh context, never sees the author's notes. Proven bugs, leaks, slow code; breaks the code on purpose to check the tests; polishes changed lines; catches weakened tests. | `claude:opus:high` |
-| `/create-pr` | Commits code and plan, pushes, opens a draft PR filled from the repo's own PR template. | `claude:sonnet:low` |
-| `/implement-pipeline` | **Orchestrator.** Runs the approved stages, each in a fresh headless Claude Code or Cursor session on its own model, handing off only through files. Re-runs the tests itself, restores weakened tests, retries, and resumes a stage after a question. | — |
+| `/specify` | Researches the ticket and the code, asks only what the code can't answer, and writes a plan with no open decisions. Writes no code. | opus |
+| `/implement-tests` | Writes every test before product code, with exact values from the plan, and proves each one fails because the feature is missing. Test files only. | `cursor:claude-sonnet-5-5-high` |
+| `/implement` | Follows the plan until the tests pass. Does not change committed tests. | `cursor:grok-4.7-high` |
+| `/review` | Proves bugs, leaks, and slow code, breaks the change on purpose to see if a test catches it, and polishes only changed lines. | `claude:opus:high` |
+| `/create-pr` | Commits code and plan, pushes, and opens a draft PR from the repo's own template. | `cursor:grok-4.7-high` |
+| `/implement-pipeline` | Runs the approved stages in order. Checks scope and tests itself. Retries a failed check, and resumes a stage after a question. | — |
 
 ## Utilities
 
@@ -60,16 +70,16 @@ Then `/specify SL-123`.
 ```text
 apaleo-sdd-lite/                 # this repo is also your workspace folder
 ├── AGENTS.md                    # always loaded: layout, git, commands, the Apaleo rules that matter most
+├── worktree.sh                  # creates feature checkouts; parked clones stay on master
 ├── .claude/skills/<name>/       # the 14 skills
 ├── .claude/rules/               # path-scoped: C#, authorization, E2E (linked into .cursor/rules)
 ├── apaleo/  development/        # your clones (linked by setup.sh, untracked)
-└── worktrees/<branch>/apaleo/   # feature code (untracked here)
-    └── ai-plans/<ISSUE-ID>/     # plan.md + progress, red-proof, review reports — committed with the code
+└── worktrees/<branch>/apaleo/   # feature code, its own git repo (untracked here)
+    └── ai-plans/<ISSUE-ID>/     # plan.md, progress, red-proof, review reports — committed with the code
 ```
 
-The plan is part of the change: `/specify` commits it as the branch's first commit, every stage
-commits its report next to it, and reviewers see spec and code together in the PR.
+`/specify` commits the plan as the branch's first commit. Each later stage commits its report beside it, so the PR shows the spec and the code together.
 
 ## Make it yours
 
-Recurring review comment → `/add-rule`. Anything else → edit the skill's Markdown and open a PR here.
+A review comment that keeps coming back goes into `/add-rule`. Anything else is an edit to the skill's Markdown and a pull request in this repo.
