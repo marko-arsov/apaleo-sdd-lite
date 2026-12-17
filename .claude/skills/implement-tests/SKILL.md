@@ -22,8 +22,8 @@ change or `progress.md`. Never take an expected value from production code.
 ## Boundary
 
 On Cursor, follow **Cursor session** in `AGENTS.md` before the first edit. The checkout is
-`$ROOT/worktrees/<branch>/<repo>`. If the parked clone is missing, run `$ROOT/setup.sh` (or
-`$ROOT/setup.sh <repo>`), then `$ROOT/worktree.sh` when the checkout is missing.
+`$ROOT/worktrees/<branch>/<repo>`. If `apaleo` is missing, stop and ask for the clone path. Any
+other missing repo: `$ROOT/setup.sh <repo>`, then `$ROOT/worktree.sh` when the checkout is missing.
 
 Change only files under the plan's **Test paths**. No product code, generated clients, migrations,
 or config. Needing another path → `STAGE_BLOCKED`. Never skip, comment out, or loosen an assertion.

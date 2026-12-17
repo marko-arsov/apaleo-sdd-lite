@@ -22,14 +22,15 @@ Use these instead of restating their content. If one isn't installed, say so and
 
 ```text
 $ROOT/
-├── apaleo/  development/                    # parked master checkouts — never switch branches here
+├── apaleo/                                  # parked master checkout — never switch branches here
+├── <other-repo>/                            # only when a task needs it
 └── worktrees/<branch>/<repo>/               # all feature code
     └── ai-plans/<ISSUE-ID>/                 # $PLAN, committed with the code (in the main repo only)
         plan.md · progress.md · red-proof.md · review-<n>.md · state.md
 ```
 
-`$ROOT` is the folder holding this file plus `apaleo/` and `development/`. Inside a worktree it is
-the part of the path before `/worktrees/`.
+`$ROOT` is this folder: the parent of the linked `apaleo/` checkout. Open `$ROOT` to run a skill.
+Inside a worktree, `$ROOT` is the part of the path before `/worktrees/`.
 
 `$PLAN` is `$ROOT/worktrees/<branch>/<repo>/ai-plans/<ISSUE-ID>/`, where `<repo>` is the branch's main
 repo (usually apaleo). Find it with `ls $ROOT/worktrees/<branch>/*/ai-plans/*/plan.md`. The plan is part
@@ -58,8 +59,8 @@ A headless `cursor-agent` uses `--workspace` set to that same checkout.
 - Commit subject: `SL-123 <imperative summary>`; schema-only `[DB-MIGRATION] SL-123 …`.
 - New worktree: `$ROOT/worktree.sh <branch> --from-master [repo ...]`. An existing branch:
   `$ROOT/worktree.sh <branch> [repo ...]`. Default repo is `apaleo`. The script refuses to switch a
-  parked clone off `master`. A repo missing from `$ROOT` → `$ROOT/setup.sh` finds a local clone of
-  `apaleo` and `development`, or clones it. `$ROOT/setup.sh <repo>` does the same for any other repo.
+  parked clone off `master`. `apaleo` is linked once with `./setup.sh <path>`. A repo the plan
+  names that is not under `$ROOT` → `$ROOT/setup.sh <repo>` finds a local clone or clones it.
   `ASK:` means stop and ask which path.
 
 ## Commands (run inside the repo's worktree)

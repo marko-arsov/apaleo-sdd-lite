@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Make this folder an Apaleo SDD workspace: link (or clone) the repos it works on, kept on master.
-# Usage: ./setup.sh [apaleo-path] [development-path] [repo[=path] ...]      — safe to re-run.
-#   ./setup.sh                              find local clones, or clone the ones you don't have
-#   ./setup.sh ~/code/apaleo ~/code/development
-#   ./setup.sh webhook=~/code/webhook docs
+# Usage: ./setup.sh [apaleo-path] [repo[=path] ...]      — safe to re-run.
+#   ./setup.sh ~/code/apaleo                 link your apaleo clone
+#   ./setup.sh                               find a local apaleo clone, or clone it
+#   ./setup.sh webhook=~/code/webhook docs   add a repo a task needs
 # ASK: on stderr and exit 2 means stop and ask. Do not guess another path.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -86,7 +86,14 @@ for arg in "$@"; do
     *) attach "$arg" ;;
   esac
 done
-attach apaleo "${paths[0]:-}"
-attach development "${paths[1]:-}"
+if [[ ${#paths[@]} -gt 1 ]]; then
+  echo "ASK: pass the apaleo clone only. Another repo is ./setup.sh name=<path>" >&2
+  exit 2
+fi
+if [[ ${#paths[@]} -eq 1 ]]; then
+  attach apaleo "${paths[0]}"
+elif [[ $# -eq 0 ]]; then
+  attach apaleo
+fi
 mkdir -p "$ROOT/worktrees"
 echo "Ready."
