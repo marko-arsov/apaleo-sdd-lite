@@ -19,14 +19,14 @@ What stays:
 ## Setup
 
 ```bash
-git clone git@github.com:marko-arsov/apaleo-sdd-lite.git ~/Developer/apaleo-sdd-lite
-cd ~/Developer/apaleo-sdd-lite
-./setup.sh ~/path/to/apaleo ~/path/to/development   # links your clones; no paths = fresh clones
-./setup.sh webhook=~/path/to/webhook docs            # optional: more apaleo repos (link, or clone)
-claude
+git clone git@github.com:marko-arsov/apaleo-sdd-lite.git
+cd apaleo-sdd-lite
+./setup.sh ~/path/to/apaleo ~/path/to/development
 ```
 
-Then `/specify SL-123`. Approve the plan it shows. That commits the plan and tells you which command to run next.
+Open the folder and run `/specify SL-123`. Approve the plan. That commits it and names the next command.
+
+A later repo is `./setup.sh webhook=~/path/to/webhook`.
 
 ## The flow
 
