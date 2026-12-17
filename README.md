@@ -12,8 +12,7 @@ cd apaleo-sdd-lite
 ./setup.sh ~/path/to/apaleo
 ```
 
-Open this folder. It is the parent of the linked `apaleo/` checkout, and every skill runs here.
-Your apaleo clone stays on `master`.
+Open `apaleo-sdd-lite` in Cursor or Claude and run the skills there. `setup.sh` puts a link called `apaleo/` inside it, pointing at your clone. Your clone stays on `master`.
 
 ## A task
 
