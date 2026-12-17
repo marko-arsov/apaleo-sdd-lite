@@ -58,8 +58,9 @@ A headless `cursor-agent` uses `--workspace` set to that same checkout.
 - Commit subject: `SL-123 <imperative summary>`; schema-only `[DB-MIGRATION] SL-123 …`.
 - New worktree: `$ROOT/worktree.sh <branch> --from-master [repo ...]`. An existing branch:
   `$ROOT/worktree.sh <branch> [repo ...]`. Default repo is `apaleo`. The script refuses to switch a
-  parked clone off `master`. A repo missing from `$ROOT` → run `$ROOT/setup.sh <repo>` (clones it) or
-  `$ROOT/setup.sh <repo>=<path to your clone>` (links it). `ASK:` from the script means stop and ask.
+  parked clone off `master`. A repo missing from `$ROOT` → `$ROOT/setup.sh` finds a local clone of
+  `apaleo` and `development`, or clones it. `$ROOT/setup.sh <repo>` does the same for any other repo.
+  `ASK:` means stop and ask which path.
 
 ## Commands (run inside the repo's worktree)
 

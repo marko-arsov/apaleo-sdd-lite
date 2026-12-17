@@ -21,7 +21,9 @@ Execute `$PLAN/plan.md` with minimal drift. Edit only under
 ## Before writing
 
 - Resolve the branch (argument, or the worktree you are in) and read `plan.md`. Nothing → ask.
-- `$ROOT/worktree.sh <branch> <repos in Boundaries>`. `ASK:` means stop. Parked clones stay on master.
+- `$ROOT/setup.sh` when `apaleo` or `development` is not under `$ROOT`. A Boundary repo that is
+  missing: `$ROOT/setup.sh <repo>`. Then `$ROOT/worktree.sh <branch> <repos in Boundaries>`.
+  `ASK:` means stop. Parked clones stay on master.
 - On Cursor, follow **Cursor session** in `AGENTS.md` before the first edit.
 - When tests were committed by `implement-tests`, they are the contract. Uncommitted changes outside
   Test paths → stop.

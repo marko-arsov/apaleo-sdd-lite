@@ -21,12 +21,9 @@ What stays:
 ```bash
 git clone git@github.com:marko-arsov/apaleo-sdd-lite.git
 cd apaleo-sdd-lite
-./setup.sh ~/path/to/apaleo ~/path/to/development
 ```
 
-Open the folder and run `/specify SL-123`. Approve the plan. That commits it and names the next command.
-
-A later repo is `./setup.sh webhook=~/path/to/webhook`.
+Open the folder and run `/specify SL-123`. The agent links your `apaleo` and `development` clones, and clones a repo only when you don't already have it. Approve the plan. That commits it and names the next command.
 
 ## The flow
 
@@ -73,7 +70,7 @@ apaleo-sdd-lite/                 # this repo is also your workspace folder
 ├── worktree.sh                  # creates feature checkouts; parked clones stay on master
 ├── .claude/skills/<name>/       # the 14 skills
 ├── .claude/rules/               # path-scoped: C#, authorization, E2E (linked into .cursor/rules)
-├── apaleo/  development/        # your clones (linked by setup.sh, untracked)
+├── apaleo/  development/        # your clones (linked by the agent, untracked)
 └── worktrees/<branch>/apaleo/   # feature code, its own git repo (untracked here)
     └── ai-plans/<ISSUE-ID>/     # plan.md, progress, red-proof, review reports — committed with the code
 ```

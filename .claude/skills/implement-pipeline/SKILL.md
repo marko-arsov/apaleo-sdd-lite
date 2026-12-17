@@ -53,7 +53,8 @@ End with STAGE_OK: <stage> or STAGE_BLOCKED: <numbered questions>.
 
 ## Run
 
-1. **Preflight.** `plan.md` exists. `$ROOT/worktree.sh <branch> <repos in Boundaries>` so each repo
+1. **Preflight.** `plan.md` exists. `$ROOT/setup.sh`, plus `$ROOT/setup.sh <repo>` for any Boundary
+   repo not under `$ROOT`. Then `$ROOT/worktree.sh <branch> <repos in Boundaries>` so each repo
    is on `<branch>`. `ASK:` means stop. Clean except leftovers `state.md` assigns to an interrupted
    stage. If the plan has local E2E, Docker is running
    (`open -a Docker`, wait up to two minutes).

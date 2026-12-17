@@ -55,6 +55,10 @@ At most five questions. None → go straight to the plan.
 
 ## 4. Write the plan
 
+Link the repos first: `$ROOT/setup.sh`. That finds local `apaleo` and `development` clones, or
+clones whichever is missing. A repo named in Boundaries that is not under `$ROOT` yet:
+`$ROOT/setup.sh <repo>`. `ASK:` means stop and ask which path; do not guess one.
+
 Create the main repo worktree with `$ROOT/worktree.sh <branch> --from-master` (the branch already
 exists: omit `--from-master`). `ASK:` means stop and ask; do not invent a git command. On Cursor,
 follow **Cursor session** in `AGENTS.md` before writing `plan.md`.
