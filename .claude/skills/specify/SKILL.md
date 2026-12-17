@@ -32,6 +32,10 @@ never start implementation. Approval covers exactly the plan shown.
 - Check `casebook` for a known edge case in the area, and `api-standards` for endpoint shape,
   status codes, and scopes. Cite what applies.
 - Establish current behaviour and the real callers. Never ask what the code can answer.
+- The ticket often does not name every repo. When the behaviour is sent, stored, or tested outside
+  `apaleo` (webhooks, docs, identity, payment tests, a generated client), search the apaleo org on
+  GitHub (`gh search code --owner apaleo "<term>"`) before you freeze Boundaries. A repo the change
+  requires goes in Boundaries even though the ticket never said its name.
 
 ## 3. Ask — one batch
 
@@ -56,8 +60,8 @@ At most five questions. None → go straight to the plan.
 ## 4. Write the plan
 
 `apaleo` is already linked by `./setup.sh <path>`. If `$ROOT/apaleo` is missing, stop and ask for
-that path. A repo named in Boundaries that is not under `$ROOT` yet: `$ROOT/setup.sh <repo>`.
-`ASK:` means stop and ask which path; do not guess one.
+that path. Every other repo in Boundaries, including one you found on GitHub that the ticket did
+not name: `$ROOT/setup.sh <repo>`. `ASK:` means stop and ask which path; do not guess one.
 
 Create the main repo worktree with `$ROOT/worktree.sh <branch> --from-master` (the branch already
 exists: omit `--from-master`). `ASK:` means stop and ask; do not invent a git command. On Cursor,

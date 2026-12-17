@@ -1,20 +1,8 @@
 # Apaleo SDD lite
 
-A small, shareable copy of the [Apaleo agent workflow](https://github.com/marko-arsov/apaleo-agent-workflow).
-You write one plan, build from it, check it, and open a draft pull request. Each step is a short
-Markdown skill.
-
-The full workflow is the personal pipeline: a scripted runner, more stages, and stricter checks.
-This repo is that same flow as skills, plus `worktree.sh`, so a teammate can clone it and start
-with `/specify`. Session notes and the wider picture are in
+A small copy of the [Apaleo agent workflow](https://github.com/marko-arsov/apaleo-agent-workflow).
+You plan a change, build it, and open a draft pull request. The team session notes are in
 [SDD Day, Team A](https://app.notion.com/p/apaleo/SDD-Day-Team-A-42904b9ee10b8174bd52c750871f1f20).
-
-What stays:
-
-- **The plan ships with the code.** `ai-plans/<ISSUE-ID>/plan.md` is committed on the branch and reviewed in the PR. It is the only handoff between stages.
-- **Two ways to build.** Manual: you run `/implement`, then `/create-pr`. Pipeline: `/implement-pipeline` runs each stage in a fresh headless session, re-runs the tests, and restores a test that was weakened to get green.
-- **Apaleo rules where they bite.** OPA and tenancy, stable v1 contracts, migrations, the E2E layout, and Linear branch names. C#, auth, and E2E rules load only when a file on those paths is touched.
-- **Parked clones stay on master.** `worktree.sh` creates `worktrees/<branch>/<repo>`. That folder is the feature git repo. In Cursor, point the chat at it before the first edit or commit, or the diff stays on this lite repo.
 
 ## Setup
 
@@ -24,62 +12,26 @@ cd apaleo-sdd-lite
 ./setup.sh ~/path/to/apaleo
 ```
 
-Open this folder and run `/specify SL-123`. This folder is the parent of the linked `apaleo/` checkout. Skills run here, not inside the apaleo clone. Approve the plan. That commits it and names the next command.
+Open this folder. It is the parent of the linked `apaleo/` checkout, and every skill runs here.
+Your apaleo clone stays on `master`.
 
-A task that needs another repo (`development`, `webhook`, `docs`) is linked when the plan names it.
+## A task
 
-## The flow
+1. `/specify SL-123`. The agent reads the ticket and the code, creates `worktrees/<branch>/apaleo`, and writes the plan at `worktrees/<branch>/apaleo/ai-plans/SL-123/plan.md`. It stops and shows you the plan. If the change needs a repo the ticket never names, it searches the apaleo org on GitHub and links that repo too.
+2. You approve. That commits the plan as the first commit on the feature branch. It does not push. The plan is part of the apaleo pull request, next to the code.
+3. Run the next command in this same folder, in a new chat. A small change is `/implement <branch>`, then `/create-pr <branch>`. Auth, money, tenancy, schema, or a public contract is `/implement-pipeline <branch>`, which writes the failing tests, builds, reviews, and opens the draft pull request.
 
-```text
-/specify ──approve──►  manual:     /implement ─────────────────────────────────►  /create-pr
-                       + review:   /implement ──► /review (new chat) ──────────►  /create-pr
-                       pipeline:   /implement-pipeline
-                                   [implement-tests] ► implement ► [review] ► create-pr
-```
+`/create-pr` pushes the branch and opens the draft. In Cursor, point the chat at `worktrees/<branch>/apaleo` before the first edit, or the diff stays on this lite folder.
 
-`/specify` recommends the lane. You confirm it when you approve the plan.
+## Skills
 
-| Lane | Use it for |
+| Skill | What it does |
 |---|---|
-| Manual | Isolated bug, small follow-up on an established pattern |
-| Pipeline + implement-tests | Unclear cause, several test layers, several repos |
-| Pipeline + implement-tests + review | Auth, money, tenancy, schema, public contract, data fixes |
+| `/specify` | Writes the plan. No code. |
+| `/implement` | Builds until the tests pass. On a small change it writes the tests first. |
+| `/implement-tests` | Writes the tests before any product code, and proves they fail. |
+| `/review` | Checks the diff in a fresh session. |
+| `/create-pr` | Pushes and opens a draft pull request from the repo's template. |
+| `/implement-pipeline` | Runs the approved stages, in order, each in a fresh session. |
 
-On the manual lane, `/implement` writes the tests first and reviews its own diff. On the pipeline, tests are a separate stage committed before product code, and `/review` is a fresh session that never sees the author's notes.
-
-## Core skills
-
-Six skills. The model column is the pipeline route. Calling a skill yourself uses the model in that skill's frontmatter.
-
-| Skill | Role | Pipeline route |
-|---|---|---|
-| `/specify` | Researches the ticket and the code, asks only what the code can't answer, and writes a plan with no open decisions. Writes no code. | opus |
-| `/implement-tests` | Writes every test before product code, with exact values from the plan, and proves each one fails because the feature is missing. Test files only. | `cursor:claude-sonnet-5-5-high` |
-| `/implement` | Follows the plan until the tests pass. Does not change committed tests. | `cursor:grok-4.7-high` |
-| `/review` | Proves bugs, leaks, and slow code, breaks the change on purpose to see if a test catches it, and polishes only changed lines. | `claude:opus:high` |
-| `/create-pr` | Commits code and plan, pushes, and opens a draft PR from the repo's own template. | `cursor:grok-4.7-high` |
-| `/implement-pipeline` | Runs the approved stages in order. Checks scope and tests itself. Retries a failed check, and resumes a stage after a question. | — |
-
-## Utilities
-
-`/diagnose-ci` · `/address-pr-comments` · `/test-on-staging` · `/migration-script` · `/add-rule` ·
-`/open-rider` · `/sync-master` · `/support-agent`
-
-## Files
-
-```text
-apaleo-sdd-lite/                 # this repo is also your workspace folder
-├── AGENTS.md                    # always loaded: layout, git, commands, the Apaleo rules that matter most
-├── worktree.sh                  # creates feature checkouts; parked clones stay on master
-├── .claude/skills/<name>/       # the 14 skills
-├── .claude/rules/               # path-scoped: C#, authorization, E2E (linked into .cursor/rules)
-├── apaleo/                      # your clone (linked by setup.sh, untracked)
-└── worktrees/<branch>/apaleo/   # feature code, its own git repo (untracked here)
-    └── ai-plans/<ISSUE-ID>/     # plan.md, progress, red-proof, review reports — committed with the code
-```
-
-`/specify` commits the plan as the branch's first commit. Each later stage commits its report beside it, so the PR shows the spec and the code together.
-
-## Make it yours
-
-A review comment that keeps coming back goes into `/add-rule`. Anything else is an edit to the skill's Markdown and a pull request in this repo.
+Also: `/diagnose-ci`, `/address-pr-comments`, `/test-on-staging`, `/migration-script`, `/add-rule`, `/open-rider`, `/sync-master`, `/support-agent`.
